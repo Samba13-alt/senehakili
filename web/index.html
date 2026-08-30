@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SƐ̀NƐHAKILI — Smart Farming Platform Mali 🇲🇱</title>
+  <meta name="description" content="Plateforme d'Agriculture Intelligente adaptée au Mali. Optimisation de l'irrigation, diagnostic IA des cultures et capteurs IoT ESP32.">
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- App Wrapper -->
+  <div class="app-layout">
+    
+    <!-- Sidebar Navigation (Desktop & Mobile Drawer) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-box">
+          <i class="fa-solid fa-leaf logo-icon"></i>
+          <span class="logo-text">SƐ̀NƐHAKILI</span>
+        </div>
+        <button class="icon-btn mobile-close-btn" id="closeSidebarBtn">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="user-profile-badge">
+        <div class="avatar">
+          <i class="fa-solid fa-user-tie"></i>
+        </div>
+        <div class="user-info">
+          <span class="user-name" id="profileName">Mamadou Coulibaly</span>
+          <span class="user-region" id="profileRegion"><i class="fa-solid fa-location-dot"></i> Sikasso, Mali 🇲🇱</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Tableau de Bord</span>
+        </button>
+
+        <button class="nav-item" data-tab="farms">
+          <i class="fa-solid fa-tractor"></i>
+          <span>Exploitations</span>
+        </button>
+
+        <button class="nav-item" data-tab="irrigation">
+          <i class="fa-solid fa-droplet"></i>
+          <span>Smart Irrigation & IoT</span>
+        </button>
+
+        <button class="nav-item" data-tab="ai-scanner">
+          <i class="fa-solid fa-microscope"></i>
+          <span>Diagnostic IA Santé</span>
+          <span class="badge badge-accent">IA</span>
+        </button>
+
+        <button class="nav-item" data-tab="weather">
+          <i class="fa-solid fa-cloud-sun-rain"></i>
+          <span>Prévisions Météo</span>
+        </button>
+
+        <button class="nav-item" data-tab="finance">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Finances FCFA</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle-btn" id="themeToggleBtn">
+          <i class="fa-solid fa-moon"></i>
+          <span>Mode Sombre</span>
+        </button>
+        <button class="logout-btn" id="logoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Déconnexion</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Navbar -->
+      <header class="top-header">
+        <button class="icon-btn mobile-menu-btn" id="openSidebarBtn">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        
+        <div class="header-title">
+          <h1 id="pageTitle">Tableau de Bord Exécutif</h1>
+          <p class="subtitle" id="pageSubtitle">Aperçu en temps réel de vos exploitations agricoles au Mali</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="network-status online">
+            <span class="status-dot"></span>
+            <span>Serveur API Connecté</span>
+          </div>
+
+          <!-- Notification Center Bell -->
+          <div style="position: relative;">
+            <button class="icon-btn" id="notifBellBtn" title="Alertes en temps réel" style="position: relative; width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: var(--text-main); cursor: pointer;">
+              <i class="fa-solid fa-bell" style="font-size: 18px;"></i>
+              <span id="notifBadge" class="badge badge-accent" style="position: absolute; top: -5px; right: -5px; padding: 2px 6px; font-size: 10px; border-radius: 10px; display: none;">0</span>
+            </button>
+
+            <!-- Notifications Dropdown -->
+            <div id="notifDropdown" class="card-glass" style="display: none; position: absolute; right: 0; top: 50px; width: 340px; z-index: 1000; border-radius: 14px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); padding: 15px; border: 1px solid var(--border-color);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+                <h4 style="font-size: 14px; font-weight: 700;"><i class="fa-solid fa-satellite-dish text-accent"></i> Alertes Temps Réel</h4>
+                <button id="markAllReadBtn" style="background: none; border: none; font-size: 11px; color: var(--accent-color); cursor: pointer;">Tout marquer lu</button>
+              </div>
+              <div id="notifList" style="max-height: 280px; overflow-y: auto;">
+                <div style="text-align: center; color: var(--text-secondary); padding: 20px; font-size: 12px;">Aucune alerte récente.</div>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="addFarmHeaderBtn">
+            <i class="fa-solid fa-plus"></i>
+            <span>Nouvelle Ferme</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Push Toast Container -->
+      <div id="pushToastContainer" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px;"></div>
+
+      <!-- Dynamic Views Container -->
+      <div class="content-body">
+        
+        <!-- Tab 1: Dashboard View -->
+        <section class="tab-view active" id="tab-dashboard">
+          
+          <!-- Key Metrics Grid -->
+          <div class="metrics-grid">
+            <div class="metric-card card-glass">
+              <div class="metric-header">
+                <span class="metric-title">Superficie Totale</span>
+                <div class="metric-icon primary">
+                  <i class="fa-solid fa-ruler-combined"></i>
+                </div>
+              </div>
+              <div class="metric-value" id="dashTotalArea">14.5 ha</div>
+              <div class="metric-footer text-success">
+                <i class="fa-solid fa-arrow-up"></i> +2.5 ha cette saison
+              </div>
+            </div>
+
+            <div class="metric-card card-glass">
+              <div class="metric-header">
+                <span class="metric-title">Fermes & Parcelles</span>
+                <div class="metric-icon secondary">
+                  <i class="fa-solid fa-wheat-awn"></i>
+                </div>
+              </div>
+              <div class="metric-value" id="dashFarmsCount">3 Fermes</div>
+              <div class="metric-footer text-muted">
+                8 parcelles actives
+              </div>
+            </div>
+
+            <div class="metric-card card-glass">
+              <div class="metric-header">
+                <span class="metric-title">Sondes IoT Actives</span>
+                <div class="metric-icon info">
+                  <i class="fa-solid fa-tower-broadcast"></i>
+                </div>
+              </div>
+              <div class="metric-value" id="dashIotCount">4 Boîtiers</div>
+              <div class="metric-footer text-success">
+                <i class="fa-solid fa-signal"></i> 100% opérationnels
+              </div>
+            </div>
+
+            <div class="metric-card card-glass">
+              <div class="metric-header">
+                <span class="metric-title">Bénéfice Net (FCFA)</span>
+                <div class="metric-icon success">
+                  <i class="fa-solid fa-coins"></i>
+                </div>
+              </div>
+              <div class="metric-value text-success" id="dashNetProfit">4,250,000 FCFA</div>
+              <div class="metric-footer text-success">
+                <i class="fa-solid fa-chart-line"></i> Marge: 68%
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Dashboard Split (IoT & Weather Banner) -->
+          <div class="dashboard-grid mt-6">
+            
+            <!-- Live IoT Overview Card -->
+            <div class="card card-glass">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-bolt text-accent"></i> Surveillance IoT Temps Réel</h3>
+                <span class="badge badge-success">Direct ESP32</span>
+              </div>
+              <div class="card-body">
+                <div class="iot-live-widget">
+                  <div class="iot-gauge-box">
+                    <div class="gauge-ring" style="--percent: 32;">
+                      <span class="gauge-value">32%</span>
+                    </div>
+                    <span class="gauge-label">Humidité Sol (Sikasso 1)</span>
+                  </div>
+
+                  <div class="iot-stats-list">
+                    <div class="iot-stat-row">
+                      <span><i class="fa-solid fa-temperature-high text-warning"></i> Température Air :</span>
+                      <strong>34.2 °C</strong>
+                    </div>
+                    <div class="iot-stat-row">
+                      <span><i class="fa-solid fa-droplet text-info"></i> Humidité Air :</span>
+                      <strong>42 %</strong>
+                    </div>
+                    <div class="iot-stat-row">
+                      <span><i class="fa-solid fa-plug-circle-bolt text-success"></i> État Électrovanne :</span>
+                      <span class="status-pill status-active"><i class="fa-solid fa-play"></i> Pompe ACTIVÉE</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Regional Weather Live Banner -->
+            <div class="card card-glass">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-sun text-warning"></i> Météo Agricole (Sikasso)</h3>
+                <span class="text-muted" id="weatherDateToday">Aujourd'hui</span>
+              </div>
+              <div class="card-body">
+                <div class="weather-hero">
+                  <div class="weather-temp">
+                    <i class="fa-solid fa-cloud-sun text-warning weather-big-icon"></i>
+                    <div>
+                      <div class="temp-num">33°C</div>
+                      <div class="weather-desc">Ensoleillé avec passages nuageux</div>
+                    </div>
+                  </div>
+                  <div class="weather-details-grid">
+                    <div class="w-detail">
+                      <span class="w-label">Précipitations</span>
+                      <span class="w-val">0.0 mm</span>
+                    </div>
+                    <div class="w-detail">
+                      <span class="w-label">Vent</span>
+                      <span class="w-val">12 km/h</span>
+                    </div>
+                    <div class="w-detail">
+                      <span class="w-label">Risque Pluie</span>
+                      <span class="w-val">15%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Quick AI Diagnosis Widget -->
+          <div class="card card-glass mt-6">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-wand-magic-sparkles text-secondary"></i> Conseil Irrigation & IA du Jour</h3>
+            </div>
+            <div class="card-body">
+              <div class="ai-banner">
+                <div class="ai-banner-icon">
+                  <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="ai-banner-text">
+                  <h4>Recommandation de Réseau : Arrosage Modéré</h4>
+                  <p>L'humidité du sol à Sikasso (32%) est optimale. Aucune irrigation supplémentaire requise aujourd'hui. Prochain arrosage prévu demain à 06:00 (150 m³/ha).</p>
+                </div>
+                <button class="btn btn-secondary" onclick="app.switchTab('ai-scanner')">
+                  <i class="fa-solid fa-camera"></i> Scanner une Plante
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Tab 2: Farms View -->
+        <section class="tab-view" id="tab-farms">
+          <div class="view-header">
+            <h2>Gestion de vos Parcelles & Exploitations</h2>
+            <button class="btn btn-primary" onclick="app.openAddFarmModal()">
+              <i class="fa-solid fa-plus"></i> Ajouter une Ferme
+            </button>
+          </div>
+
+          <div class="farms-grid mt-4" id="farmsListContainer">
+            <!-- Rendered dynamically -->
+          </div>
+        </section>
+
+        <!-- Tab 3: Smart Irrigation & IoT -->
+        <section class="tab-view" id="tab-irrigation">
+          <div class="view-header">
+            <h2>Réseau de Capteurs IoT ESP32 & Asservissement d'Irrigation</h2>
+            <div style="display: flex; gap: 12px;">
+              <button class="btn btn-secondary" onclick="app.openAddIotModal()">
+                <i class="fa-solid fa-plus"></i> Enregistrer un Boîtier ESP32
+              </button>
+              <button class="btn btn-muted" onclick="app.simulateIoTPush()">
+                <i class="fa-solid fa-rotate"></i> Simuler Envoi Capteur
+              </button>
+            </div>
+          </div>
+
+          <div class="dashboard-grid mt-4">
+            <!-- Simulated Sensor Control Panel -->
+            <div class="card card-glass">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-sliders"></i> Simulateur d'Humidité du Sol (%)</h3>
+              </div>
+              <div class="card-body">
+                <label for="moistureSlider" class="form-label">Ajuster l'humidité mesurée par la sonde :</label>
+                <div class="slider-box">
+                  <input type="range" id="moistureSlider" min="5" max="60" value="18" class="range-slider">
+                  <span class="slider-val" id="sliderValDisplay">18 %</span>
+                </div>
+
+                <div class="relay-result-box mt-4" id="relayResultBox">
+                  <i class="fa-solid fa-play text-info"></i>
+                  <div>
+                    <strong>Commande Électrovanne : OPEN (Ouvrir)</strong>
+                    <p>Le sol est sec (&lt; 20%). Le relais s'active automatiquement.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- List of IoT Devices -->
+            <div class="card card-glass">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-microchip"></i> Boîtiers ESP32 Déployés</h3>
+              </div>
+              <div class="card-body">
+                <div class="device-list" id="deviceListContainer">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: AI Disease Scanner -->
+        <section class="tab-view" id="tab-ai-scanner">
+          <div class="view-header">
+            <h2>Diagnostic IA des Maladies des Plantes</h2>
+            <p class="subtitle">Détectez les Chenilles Légionnaires, Mildiou, Rouille et Pyriculariose instantanément.</p>
+          </div>
+
+          <div class="dashboard-grid mt-4">
+            <!-- Scanner Upload Form -->
+            <div class="card card-glass">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-cloud-arrow-up"></i> Sélectionner une Culture & Photo</h3>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label class="form-label">Type de Culture :</label>
+                  <select id="aiCropSelect" class="form-input">
+                    <option value="Maïs">🌽 Maïs</option>
+                    <option value="Riz">🌾 Riz</option>
+                    <option value="Coton">🤍 Coton</option>
+                    <option value="Tomate">🍅 Tomate</option>
+                  </select>
+                </div>
+
+                <div class="drop-zone mt-4" id="dropZone">
+                  <i class="fa-solid fa-image drop-icon"></i>
+                  <h4>Glissez-déposez une photo de feuille malade</h4>
+                  <p class="text-muted">ou cliquez pour choisir un fichier HD (JPG, PNG)</p>
+                  <input type="file" id="aiFileInput" accept="image/*" class="file-input">
+                </div>
+
+                <button class="btn btn-accent btn-block mt-4" id="runAiDiagnoseBtn">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i> Lancer le Diagnostic IA
+                </button>
+              </div>
+            </div>
+
+            <!-- Scanner Result Panel -->
+            <div class="card card-glass" id="aiResultCard">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-file-medical"></i> Rapport de Diagnostic</h3>
+              </div>
+              <div class="card-body" id="aiResultBody">
+                <div class="empty-state">
+                  <i class="fa-solid fa-stethoscope empty-icon"></i>
+                  <p>Sélectionnez une culture et lancez l'analyse pour afficher l'ordonnance de traitement.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 5: Regional Weather View -->
+        <section class="tab-view" id="tab-weather">
+          <div class="view-header">
+            <h2>Prévisions Météorologiques Agricoles du Mali</h2>
+          </div>
+
+          <div class="weather-forecast-grid mt-4" id="weatherForecastGrid">
+            <!-- Rendered dynamically -->
+          </div>
+        </section>
+
+        <!-- Tab 6: Financial FCFA View -->
+        <section class="tab-view" id="tab-finance">
+          <div class="view-header">
+            <h2>Comptabilité & Suivi Financier en FCFA</h2>
+          </div>
+
+          <div class="finance-banner card-glass mt-4">
+            <div class="fin-stat">
+              <span class="fin-label">Recettes Totales</span>
+              <span class="fin-val text-success" id="finIncomes">6,500,000 FCFA</span>
+            </div>
+            <div class="fin-divider"></div>
+            <div class="fin-stat">
+              <span class="fin-label">Dépenses Totales</span>
+              <span class="fin-val text-danger" id="finExpenses">2,250,000 FCFA</span>
+            </div>
+            <div class="fin-divider"></div>
+            <div class="fin-stat">
+              <span class="fin-label">Bénéfice Net</span>
+              <span class="fin-val text-success" id="finNet">4,250,000 FCFA</span>
+            </div>
+          </div>
+
+          <div class="card card-glass mt-6">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-list-check"></i> Répartition des Postes de Dépenses (FCFA)</h3>
+            </div>
+            <div class="card-body">
+              <div class="cost-bars">
+                <div class="cost-item">
+                  <div class="cost-info">
+                    <span>Engrais NPK 15-15-15 & Urée</span>
+                    <strong>1,012,500 FCFA (45%)</strong>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill fill-warning" style="width: 45%;"></div></div>
+                </div>
+
+                <div class="cost-item">
+                  <div class="cost-info">
+                    <span>Main d'Œuvre & Semis</span>
+                    <strong>562,500 FCFA (25%)</strong>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill fill-info" style="width: 25%;"></div></div>
+                </div>
+
+                <div class="cost-item">
+                  <div class="cost-info">
+                    <span>Semences Certifiées (Maïs Koba)</span>
+                    <strong>450,000 FCFA (20%)</strong>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill fill-success" style="width: 20%;"></div></div>
+                </div>
+
+                <div class="cost-item">
+                  <div class="cost-info">
+                    <span>Carburant Motopompes</span>
+                    <strong>225,000 FCFA (10%)</strong>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill fill-accent" style="width: 10%;"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Add Farm Modal -->
+  <div class="modal-overlay" id="addFarmModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-plus text-primary"></i> Ajouter une Nouvelle Ferme</h3>
+        <button class="icon-btn" onclick="app.closeAddFarmModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nom de la Ferme :</label>
+          <input type="text" id="newFarmName" placeholder="Ex: Farm Sanankoroba" class="form-input">
+        </div>
+        <div class="form-group mt-3">
+          <label class="form-label">Région :</label>
+          <select id="newFarmRegion" class="form-input">
+            <option value="Sikasso">Sikasso</option>
+            <option value="Ségou">Ségou</option>
+            <option value="Koulikoro">Koulikoro</option>
+            <option value="Mopti">Mopti</option>
+            <option value="Kayes">Kayes</option>
+          </select>
+        </div>
+        <div class="form-group mt-3">
+          <label class="form-label">Superficie (Hectares) :</label>
+          <input type="number" id="newFarmArea" value="3.5" step="0.5" class="form-input">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-muted" onclick="app.closeAddFarmModal()">Annuler</button>
+        <button class="btn btn-primary" onclick="app.submitNewFarm()">Créer l'Exploitation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add IoT Device Modal -->
+  <div class="modal-overlay" id="addIotModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-microchip text-secondary"></i> Enregistrer un Boîtier ESP32</h3>
+        <button class="icon-btn" onclick="app.closeAddIotModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nom du Boîtier ESP32 :</label>
+          <input type="text" id="newIotName" placeholder="Ex: ESP32-Parcelle-Maïs-1" class="form-input">
+        </div>
+        <div class="form-group mt-3">
+          <label class="form-label">Parcelle d'Installation :</label>
+          <select id="newIotField" class="form-input">
+            <option value="1">Parcelle Maïs A (Sikasso 1)</option>
+            <option value="2">Parcelle Coton B (Ségou 2)</option>
+            <option value="3">Parcelle Maraîchage C (Koulikoro)</option>
+          </select>
+        </div>
+        <div class="form-group mt-3">
+          <label class="form-label">Type de Capteur :</label>
+          <select id="newIotType" class="form-input">
+            <option value="MULTI">Multi-capteur (Humidité Sol + Air DHT22)</option>
+            <option value="SOIL_MOISTURE">Humidité du Sol uniquement</option>
+            <option value="AIR_TEMP_HUMIDITY">Température & Humidité Air uniquement</option>
+          </select>
+        </div>
+
+        <div class="qr-token-box mt-4" id="generatedTokenBox" style="display: none; background: rgba(212, 163, 115, 0.15); border: 1px solid var(--secondary); padding: 14px; border-radius: 10px;">
+          <strong style="color: var(--secondary); font-size: 13px;"><i class="fa-solid fa-key"></i> Jeton d'Authentification Généré (UUID) :</strong>
+          <div style="font-family: monospace; font-size: 13px; background: var(--bg-main); padding: 8px; border-radius: 6px; margin-top: 6px; word-break: break-all;" id="displayUuidToken">
+            a8f9c123-4567-89ab-cdef-0123456789ab
+          </div>
+          <p style="font-size: 11px; color: var(--text-secondary); margin-top: 6px;">Copiez ce jeton dans le firmware Arduino de l'ESP32.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-muted" onclick="app.closeAddIotModal()">Fermer</button>
+        <button class="btn btn-secondary" id="submitIotBtn" onclick="app.submitNewIotDevice()">Générer le Jeton Boîtier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Hakili AI Assistant Trigger -->
+  <button id="hakiliChatTriggerBtn" title="Assistant Hakili AI" style="position: fixed; bottom: 25px; left: 25px; z-index: 9000; background: linear-gradient(135deg, var(--secondary) 0%, #a67c52 100%); color: #fff; border: none; padding: 12px 20px; border-radius: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; font-size: 14px; transition: transform 0.2s ease;">
+    <i class="fa-solid fa-brain" style="font-size: 18px; color: var(--accent-color);"></i>
+    <span>Hakili AI</span>
+    <span class="badge badge-accent" style="font-size: 9px; padding: 2px 6px;">FR / BM</span>
+  </button>
+
+  <!-- Hakili AI Chat Drawer Widget -->
+  <div id="hakiliChatDrawer" class="card-glass" style="display: none; position: fixed; bottom: 85px; left: 25px; width: 380px; height: 500px; z-index: 9001; border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.7); border: 1px solid var(--border-color); flex-direction: column; overflow: hidden; background: rgba(18, 26, 18, 0.95);">
+    
+    <!-- Chat Drawer Header -->
+    <div style="padding: 14px 18px; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <i class="fa-solid fa-robot text-accent" style="font-size: 20px;"></i>
+        <div>
+          <h4 style="font-size: 14px; font-weight: 700; margin: 0;">Hakili AI — Assistant</h4>
+          <span style="font-size: 10px; color: var(--success);"><i class="fa-solid fa-circle" style="font-size: 8px;"></i> Connecté aux Capteurs Terrain</span>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <select id="hakiliLangSelect" style="background: rgba(255,255,255,0.1); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; font-size: 11px; padding: 3px 6px; cursor: pointer;">
+          <option value="fr">🇫🇷 Français</option>
+          <option value="bm">🇲🇱 Bambara</option>
+        </select>
+        <button id="closeHakiliChatBtn" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 16px;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+
+    <!-- Chat Messages Viewport -->
+    <div id="hakiliChatMessages" style="flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; font-size: 12px;">
+      <div style="background: rgba(212, 163, 115, 0.12); border-left: 3px solid var(--secondary); padding: 10px; border-radius: 8px;">
+        <strong>🌾 Aw ni baara! Bonjour !</strong><br>
+        Je suis Hakili AI. Posez-moi vos questions sur l'irrigation, les doses d'engrais NPK/Urée ou les maladies des plantes au Mali.
+      </div>
+    </div>
+
+    <!-- Quick Suggestion Chips -->
+    <div style="padding: 6px 12px; display: flex; gap: 6px; overflow-x: auto; border-top: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.1);">
+      <button class="suggestion-chip" onclick="app.sendHakiliSuggestion('Combien de temps irriguer ?')" style="white-space: nowrap; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: var(--text-secondary); font-size: 10px; padding: 4px 8px; border-radius: 12px; cursor: pointer;">💧 Irrigation ?</button>
+      <button class="suggestion-chip" onclick="app.sendHakiliSuggestion('Dose engrais NPK Maïs')" style="white-space: nowrap; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: var(--text-secondary); font-size: 10px; padding: 4px 8px; border-radius: 12px; cursor: pointer;">🌿 Engrais NPK ?</button>
+      <button class="suggestion-chip" onclick="app.sendHakiliSuggestion('Traitement Chenille Légionnaire')" style="white-space: nowrap; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: var(--text-secondary); font-size: 10px; padding: 4px 8px; border-radius: 12px; cursor: pointer;">☣️ Chenille ?</button>
+    </div>
+
+    <!-- Chat Input Form -->
+    <div style="padding: 10px 14px; border-top: 1px solid var(--border-color); display: flex; gap: 8px; align-items: center; background: rgba(0,0,0,0.2);">
+      <input type="text" id="hakiliInput" placeholder="Posez une question agronomique..." style="flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 12px; border-radius: 8px; font-size: 12px;">
+      <button id="sendHakiliBtn" style="background: var(--accent-color); color: #000; border: none; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center;"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script src="app.js"></script>
+</body>
+</html>

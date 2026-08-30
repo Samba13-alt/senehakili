@@ -1,0 +1,66 @@
+# ============================================================
+# SƐ̀NƐHAKILI — .gitignore
+# ============================================================
+
+# Environment secrets — NE JAMAIS committer
+backend/.env
+backend/.env.local
+backend/.env.production
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyc
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Django
+backend/db.sqlite3
+backend/staticfiles/
+backend/media/
+backend/logs/*.log
+backend/venv/
+
+# Virtual Env
+venv/
+env/
+.venv/
+/tmp/senehakili_venv/
+
+# Flutter
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/build/
+mobile/.packages
+mobile/pubspec.lock
+mobile/android/local.properties
+mobile/android/.gradle/
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+mobile/ios/Flutter/Generated.xcconfig
+mobile/ios/Flutter/flutter_export_environment.sh
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+postgres_data/
+
+# Sensitive files
+*.pem
+*.key
+*.crt
+*.p12
+backend/logs/
