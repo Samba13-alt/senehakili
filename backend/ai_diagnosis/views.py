@@ -86,8 +86,9 @@ class HakiliChatView(APIView):
     """
     POST /api/ai/chat/
     Interactive contextual agronomic chat with Hakili AI (French & Bambara).
+    Supports both authenticated and guest/demo users.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = []
     serializer_class = ChatPromptRequestSerializer
 
     @extend_schema(
@@ -102,32 +103,41 @@ class HakiliChatView(APIView):
 
         prompt = serializer.validated_data['prompt']
         language = serializer.validated_data['language']
+        user = request.user if request.user.is_authenticated else None
 
-        # 1. Save user prompt
-        user_msg = ChatMessage.objects.create(
-            user=request.user,
-            sender=ChatMessage.Sender.USER,
-            message=prompt,
-            language=language,
-        )
-
-        # 2. Generate grounded response with IoT & Alert context
+        # 1. Generate grounded response with IoT & Alert context
         ai_response_text, context_used = HakiliAssistantEngine.generate_response(
-            user=request.user,
+            user=user,
             prompt=prompt,
             language=language
         )
 
-        # 3. Save assistant message
-        ai_msg = ChatMessage.objects.create(
-            user=request.user,
-            sender=ChatMessage.Sender.ASSISTANT,
-            message=ai_response_text,
-            language=language,
-            context_used=context_used,
-        )
+        # 2. Persist message history if user is logged in
+        if user:
+            ChatMessage.objects.create(
+                user=user,
+                sender=ChatMessage.Sender.USER,
+                message=prompt,
+                language=language,
+            )
+            ai_msg = ChatMessage.objects.create(
+                user=user,
+                sender=ChatMessage.Sender.ASSISTANT,
+                message=ai_response_text,
+                language=language,
+                context_used=context_used,
+            )
+            return Response(ChatMessageSerializer(ai_msg).data, status=status.HTTP_200_OK)
 
-        return Response(ChatMessageSerializer(ai_msg).data, status=status.HTTP_200_OK)
+        # Guest response payload
+        return Response({
+            'id': 0,
+            'sender': 'assistant',
+            'message': ai_response_text,
+            'language': language,
+            'context_used': context_used,
+            'created_at': timezone.now()
+        }, status=status.HTTP_200_OK)
 
 
 class HakiliChatHistoryView(generics.ListAPIView):

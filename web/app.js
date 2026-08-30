@@ -209,12 +209,12 @@ class SeneHakiliApp {
 
     try {
       const authToken = localStorage.getItem('access_token');
+      const headers = { 'Content-Type': 'application/json' };
+      if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+
       const res = await fetch(`${API_BASE}/ai/chat/`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${authToken}`
-        },
+        headers: headers,
         body: JSON.stringify({ prompt: userText, language: lang })
       });
 
@@ -227,18 +227,9 @@ class SeneHakiliApp {
         throw new Error('API request failed');
       }
     } catch (err) {
-      // High-fidelity fallback response if server offline/unauthenticated
-      setTimeout(() => {
-        loadingBubble.style.background = 'rgba(255,255,255,0.08)';
-        loadingBubble.style.color = 'var(--text-main)';
-        if (userText.toLowerCase().includes('irrigu') || userText.toLowerCase().includes('eau')) {
-          loadingBubble.innerHTML = `🌾 <strong>Hakili AI (Mode Démo)</strong> :<br>• Humidité moyenne du sol : <strong>18.5%</strong>.<br>• Recommandation : Arrosage conseillé pendant 45 minutes pour la Parcelle Maïs 1.`;
-        } else if (lang === 'bm') {
-          loadingBubble.innerHTML = `🌾 <strong>Sɛ̀nɛHakili (Bamanankan)</strong> :<br>Aw ni baara! Ne be se ka i dɛmɛ ji-dili, NPK ni Urée di-cogo la sɛ̀nɛfɛɔ la.`;
-        } else {
-          loadingBubble.innerHTML = `🌾 <strong>Hakili AI</strong> :<br>Je suis votre assistant agronomique. Pour la culture du Maïs à Koulikoro/Sikasso, apportez NPK 15-15-15 (100-150 kg/ha) au semis puis Urée (50 kg/ha) au 30ème jour.`;
-        }
-      }, 500);
+      loadingBubble.style.background = 'rgba(255,255,255,0.08)';
+      loadingBubble.style.color = 'var(--text-main)';
+      loadingBubble.innerHTML = `🌾 <strong>Hakili AI</strong> :<br>Desolé, vérifiez la connexion à l'API (${API_BASE}/ai/chat/).`;
     }
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
   }
